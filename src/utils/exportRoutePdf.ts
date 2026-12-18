@@ -5,12 +5,14 @@ import {
   routeDistanceKm,
   type City,
 } from "../data/worldCities";
+import { getAppQrDataUrl } from "./appQrCode";
 import { renderRouteMapToPngDataUrl } from "./mapProjection";
 
-export function downloadRoutePdf(route: readonly City[]): void {
+export async function downloadRoutePdf(route: readonly City[]): Promise<void> {
   const mapWidthPx = 1400;
   const mapHeightPx = 800;
   const mapPngDataUrl = renderRouteMapToPngDataUrl(route, mapWidthPx, mapHeightPx);
+  const qrDataUrl = await getAppQrDataUrl();
 
   const doc = new jsPDF({
     orientation: "portrait",
@@ -32,6 +34,19 @@ export function downloadRoutePdf(route: readonly City[]): void {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.text(`Total distance: ${totalDistance} km`, 42, 60);
+
+  // QR code in top-right corner linking to https://fh-world.vercel.app
+  const qrSize = 56;
+  const qrX = pageWidth - 42 - qrSize;
+  const qrY = 18;
+  doc.addImage(qrDataUrl, "PNG", qrX, qrY, qrSize, qrSize);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text("fh-world.vercel.app", qrX + qrSize / 2, qrY + qrSize + 8, {
+    align: "center",
+  });
+  doc.setTextColor(0, 0, 0);
 
   // Map image (preserving aspect ratio inside the left bounding box)
   const boxX = 38;

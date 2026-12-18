@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { AppQrCode } from "./components/AppQrCode";
 import { CitySelect } from "./components/CitySelect";
 import { RouteMap } from "./components/RouteMap";
 import { FAMILY_HISTORY_ACTIVITIES } from "./data/familyHistoryActivities";
@@ -38,7 +39,7 @@ export function App() {
     setIsExporting(true);
     try {
       const { downloadRoutePdf } = await import("./utils/exportRoutePdf");
-      downloadRoutePdf(route);
+      await downloadRoutePdf(route);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setDownloadError(`Could not create the PDF: ${message}`);
@@ -49,11 +50,16 @@ export function App() {
 
   return (
     <main className="app-main">
-      <h1>Around-the-world route planner</h1>
-      <p>
-        Choose a starting city and the number of route legs. Stops are selected
-        from major cities at evenly spaced longitudes.
-      </p>
+      <header className="app-header">
+        <div className="app-header-text">
+          <h1>Around-the-world route planner</h1>
+          <p>
+            Choose a starting city and the number of route legs. Stops are
+            selected from major cities at evenly spaced longitudes.
+          </p>
+        </div>
+        <AppQrCode />
+      </header>
 
       <div className="controls-grid">
         <label htmlFor="start-city">Starting location</label>
